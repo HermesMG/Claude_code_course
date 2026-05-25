@@ -1,0 +1,27 @@
+Course Title: Claude Skills: Building Reusable AI Behaviors
+Course Link: https://www.anthropic.com/claude-code
+Course Instructor: Anthropic
+
+Lesson 0: Introduction to Claude Skills
+Claude Skills are reusable, named behaviors that can be invoked inside Claude Code sessions using slash commands. They allow developers and teams to define custom workflows, automate repetitive tasks, and extend Claude's default capabilities without modifying the underlying model. A skill is essentially a prompt template stored as a Markdown file that Claude reads and executes when triggered.
+
+Lesson 1: What Are Claude Skills
+A Claude Skill is a Markdown file placed in the .claude/skills/ directory of a project or in the global ~/.claude/skills/ directory. When a user types /skill-name in a Claude Code session, Claude reads the corresponding Markdown file and follows the instructions inside it. Skills can contain natural language instructions, example inputs and outputs, constraints, and references to tools. They are stateless by default — each invocation starts fresh unless the skill explicitly uses memory or persistent state. Skills differ from regular prompts because they are named, discoverable, and reusable across sessions and team members.
+
+Lesson 2: Creating Your First Skill
+To create a skill, create a Markdown file in .claude/skills/ with a descriptive name. For example, a skill named review.md would be invoked with /review. The file should begin with a clear description of what the skill does, followed by step-by-step instructions for Claude to follow. You can include placeholders like {{file}} or {{branch}} that Claude will fill in from context. Skills support conditional logic expressed in natural language, such as "if the user provides a file path, read that file first." A minimal skill file looks like this: describe the goal, list the steps, specify the output format, and optionally list tools Claude is allowed to use.
+
+Lesson 3: Skill Scope — Project vs Global
+Skills can be scoped to a project or defined globally. Project-scoped skills live in .claude/skills/ inside the repository and are shared with everyone who clones the repo. Global skills live in ~/.claude/skills/ and are available in all Claude Code sessions on your machine. When a skill name exists in both scopes, the project-scoped skill takes precedence. This lets teams define shared workflows while individuals can override them locally. Global skills are ideal for personal productivity workflows like code formatting preferences or commit message styles, while project skills encode team conventions and domain-specific processes.
+
+Lesson 4: Parameterized Skills and Context Injection
+Skills can reference dynamic values from the current session context. Claude automatically injects information such as the current file, selected code, branch name, recent git log, and active task list into the skill's execution context. You can also pass explicit arguments when invoking a skill: /review src/api.py passes the file path as an argument. Inside the skill file, you reference this as the user's argument or describe how Claude should interpret positional arguments. This makes skills flexible enough to work across different files, languages, and project structures without hardcoding assumptions.
+
+Lesson 5: Chaining Skills and Tool Use
+Skills can instruct Claude to use any of its available tools: reading files, running bash commands, searching code, editing files, and more. A skill can also reference another skill by name, creating composable workflows. For example, a deploy skill might call /test first and only proceed if tests pass. Skills can include conditional branches: if the linter returns errors, fix them before continuing. The key principle is that skills are instructions, not code — Claude interprets them and decides how to execute them using its available tools, which means skills are naturally adaptive to the specific context they run in.
+
+Lesson 6: Sharing Skills Across Teams
+Because project skills are stored as Markdown files in version control, they are automatically shared with the entire team. Any developer who clones the repository gets access to the same set of skills. Teams can establish skill conventions such as /review for code review, /deploy for deployment workflows, or /onboard for new developer setup. Skills can be documented with descriptions that appear when users run /help, making them discoverable. This turns institutional knowledge into executable, versioned artifacts that evolve with the codebase rather than living in wikis or Slack threads.
+
+Lesson 7: Best Practices for Writing Skills
+Good skills are specific, not generic. A skill that does one thing well is more reliable than one that tries to handle every case. Use clear imperative language: "Read the file. Check for X. If found, do Y." Avoid ambiguous instructions that could be interpreted multiple ways. Include examples of expected inputs and outputs when the task is complex. Specify which tools the skill should and should not use. Keep skills short — if a skill exceeds one page of instructions, consider splitting it into multiple focused skills. Version your skills alongside your code so that changes to the skill are tracked and reviewable like any other change.

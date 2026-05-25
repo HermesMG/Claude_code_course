@@ -1,0 +1,27 @@
+Course Title: Claude Projects: Organizing AI-Assisted Work
+Course Link: https://www.anthropic.com/claude-code
+Course Instructor: Anthropic
+
+Lesson 0: Introduction to Claude Projects
+Claude Projects are a way to organize conversations, context, and instructions around a specific goal or domain. A Project gives Claude persistent context — such as background information, custom instructions, and uploaded files — that applies automatically to every conversation within that project. This eliminates the need to re-explain the same context at the start of each chat. Projects are available in Claude.ai and are designed for both individual users and teams who work repeatedly in a specific domain, codebase, or workflow.
+
+Lesson 1: What Is a Claude Project
+A Claude Project is a named workspace in Claude.ai that contains three things: a set of custom instructions (the project prompt), a collection of uploaded knowledge files, and a history of conversations. When you start a conversation inside a project, Claude automatically loads the custom instructions and any relevant files before responding. This means every message in that project benefits from shared context without you having to paste it each time. Projects are persistent — they exist across sessions and can be revisited, updated, and expanded over time.
+
+Lesson 2: Custom Instructions in Projects
+The custom instructions field is the heart of a Claude Project. Here you describe who Claude should act as, what domain it is working in, what tone it should use, what constraints it must follow, and any background knowledge relevant to the project. For example, a software project might include instructions like: "You are an expert in our Python backend. Always follow PEP 8. Never suggest third-party libraries without explaining why. Reference our internal API conventions when relevant." These instructions persist for all conversations in the project, ensuring consistent behavior without repetition.
+
+Lesson 3: Uploading Knowledge to a Project
+Projects support file uploads that become part of Claude's context for every conversation in that project. You can upload documentation, codebases, style guides, internal wikis, spreadsheets, PDFs, and more. Claude indexes this content and can reference it when answering questions. For example, uploading your API documentation means Claude can answer integration questions accurately without hallucinating endpoints. Uploaded files are visible to Claude across all conversations in the project, so team members asking the same question get answers grounded in the same source of truth.
+
+Lesson 4: Projects for Teams
+In team settings, Projects become a shared AI workspace. Multiple team members can access the same project, which means they all benefit from the same custom instructions and uploaded knowledge. A team can create projects organized by domain: one project for the backend codebase, one for customer support, one for marketing copy. Each project has its own context and conventions, so Claude behaves appropriately for each domain. Team members do not need to individually configure Claude — the project does it for them. This creates consistency and reduces onboarding time for new team members.
+
+Lesson 5: Projects vs Conversations
+A regular Claude conversation is ephemeral — context resets with each new chat. A Project conversation inherits persistent context from the project but also maintains its own conversation-level history. This means you can have multiple focused conversations within a project, each remembering what was discussed in that thread, while all sharing the same background context. This two-level memory model — project-level for stable background knowledge and conversation-level for the current task — mirrors how humans naturally work: general expertise stays constant while the current discussion evolves.
+
+Lesson 6: Organizing Projects Effectively
+The most effective projects are tightly scoped. Rather than one giant project for your entire company, create separate projects for distinct domains, teams, or workflows. Give each project clear, specific instructions focused on that domain. Upload only the files relevant to that project — too many files can dilute the context. Use the project name and description to communicate its purpose to teammates. Review and update project instructions regularly as your conventions evolve. Archive projects that are no longer active to keep your workspace organized. Think of each project as a specialized assistant that knows exactly what it needs to know for its domain.
+
+Lesson 7: Practical Use Cases for Claude Projects
+Projects shine in several common scenarios. A developer project can contain your codebase conventions, architecture decisions, and tech stack details so Claude gives consistent, on-brand code suggestions. A writing project can contain your brand voice guidelines and past examples so Claude always matches your style. A research project can contain papers, notes, and hypotheses so Claude helps you synthesize and explore ideas within your existing knowledge base. A customer support project can contain your product documentation and FAQ so Claude helps draft accurate, policy-compliant responses. In each case, the project transforms Claude from a general assistant into a domain expert tuned to your specific context.
