@@ -20,7 +20,7 @@ class Config:
     CHUNK_OVERLAP: int = 100     # Characters to overlap between chunks
     MAX_RESULTS: int = 5         # Maximum search results to return
     MAX_HISTORY: int = 2         # Number of conversation messages to remember
-    RELEVANCE_THRESHOLD: float = 1.2  # Max L2 distance to accept a chunk as relevant (0–1.4 range); raised from 1.0 to handle cross-language queries
+    RELEVANCE_THRESHOLD: float = 1.2  # Max L2 distance to accept a chunk as relevant (0–2.0 range for normalized vectors); raised from 1.0 to handle cross-language queries
     
     # Database paths
     CHROMA_PATH: str = "./chroma_db"  # ChromaDB storage location

@@ -95,7 +95,7 @@ All tuneable values live in `backend/config.py`:
 | `CHUNK_SIZE` | 800 | Max characters per chunk (sentence-boundary aware) |
 | `CHUNK_OVERLAP` | 100 | Characters of overlap between consecutive chunks |
 | `MAX_RESULTS` | 5 | Number of chunks returned per ChromaDB search |
-| `RELEVANCE_THRESHOLD` | 1.0 | Max L2 distance to accept a chunk (0–1.4 range; lower = stricter) |
+| `RELEVANCE_THRESHOLD` | 1.0 | Max L2 distance to accept a chunk (0–2.0 range for normalized vectors; lower = stricter; meta-queries like "lesson 4 contents" reach ~1.7+) |
 | `MAX_HISTORY` | 2 | Conversation exchanges kept per session (stored in system prompt, not messages array) |
 | `ANTHROPIC_MODEL` | `claude-sonnet-4-20250514` | Model used for both API calls per query |
 
