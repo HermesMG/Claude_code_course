@@ -120,16 +120,8 @@ class VectorStore:
         search_limit = limit if limit is not None else self.max_results
 
         try:
-            # Cap n_results to the actual number of documents matching the filter.
-            # ChromaDB raises an error when n_results > elements in the filtered
-            # index (common for specific lesson queries that may have only 1-3 chunks).
-            if filter_dict:
-                available = self.course_content.get(where=filter_dict)
-                available_count = len(available.get('ids', []))
-                if available_count == 0:
-                    return SearchResults.empty("No content found for the specified filters.")
-                search_limit = min(search_limit, available_count)
-
+            # ChromaDB 1.x handles n_results > available docs gracefully (returns
+            # fewer results without raising). No pre-count needed.
             results = self.course_content.query(
                 query_texts=[query],
                 n_results=search_limit,
