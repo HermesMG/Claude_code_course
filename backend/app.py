@@ -85,6 +85,18 @@ async def get_course_stats():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@app.post("/api/rebuild")
+async def rebuild_index():
+    """Clear and rebuild the entire vector store index from docs/"""
+    docs_path = "../docs"
+    if not os.path.exists(docs_path):
+        raise HTTPException(status_code=404, detail="docs/ folder not found")
+    try:
+        courses, chunks = rag_system.add_course_folder(docs_path, clear_existing=True)
+        return {"message": f"Rebuilt index: {courses} courses, {chunks} chunks"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.on_event("startup")
 async def startup_event():
     """Load initial documents on startup"""

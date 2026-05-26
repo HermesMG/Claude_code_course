@@ -178,15 +178,14 @@ class DocumentProcessor:
                         )
                         course.lessons.append(lesson)
                         
-                        # Create chunks for this lesson
+                        # Create chunks for this lesson.
+                        # Every chunk gets a "Lesson N - Title:" prefix so the
+                        # embedding carries the lesson topic signal. Without this,
+                        # 13 of 14 chunks have no context and semantic search
+                        # fails for structural queries ("explain lesson 4").
                         chunks = self.chunk_text(lesson_text)
-                        for idx, chunk in enumerate(chunks):
-                            # For the first chunk of each lesson, add lesson context
-                            if idx == 0:
-                                chunk_with_context = f"Lesson {current_lesson} content: {chunk}"
-                            else:
-                                chunk_with_context = chunk
-                            
+                        for chunk in chunks:
+                            chunk_with_context = f"Lesson {current_lesson} - {lesson_title}: {chunk}"
                             course_chunk = CourseChunk(
                                 content=chunk_with_context,
                                 course_title=course.title,
@@ -228,11 +227,8 @@ class DocumentProcessor:
                 course.lessons.append(lesson)
                 
                 chunks = self.chunk_text(lesson_text)
-                for idx, chunk in enumerate(chunks):
-                    # For any chunk of each lesson, add lesson context & course title
-                  
-                    chunk_with_context = f"Course {course_title} Lesson {current_lesson} content: {chunk}"
-                    
+                for chunk in chunks:
+                    chunk_with_context = f"Lesson {current_lesson} - {lesson_title}: {chunk}"
                     course_chunk = CourseChunk(
                         content=chunk_with_context,
                         course_title=course.title,

@@ -116,8 +116,18 @@ class VectorStore:
         filter_dict = self._build_filter(course_title, lesson_number)
         
         # Step 3: Search course content
-        # Use provided limit or fall back to configured max_results
-        search_limit = limit if limit is not None else self.max_results
+        # When filtering by lesson_number, the metadata filter already pins the
+        # results to the exact lesson the user asked about, so:
+        #   a) Use a higher n_results to capture more of that lesson's chunks.
+        #   b) Bypass the semantic threshold (use 2.0 ≈ no limit) because any
+        #      chunk from the right lesson is relevant regardless of how the user
+        #      phrased their question ("explain lesson 4" vs "MCP server creation").
+        if lesson_number is not None:
+            search_limit = limit if limit is not None else max(self.max_results, 10)
+            effective_threshold = 2.0  # L2 max for normalized vectors — keep everything
+        else:
+            search_limit = limit if limit is not None else self.max_results
+            effective_threshold = self.relevance_threshold
 
         try:
             # ChromaDB 1.x handles n_results > available docs gracefully (returns
@@ -128,8 +138,9 @@ class VectorStore:
                 where=filter_dict
             )
             raw = SearchResults.from_chroma(results)
-            # Apply relevance threshold: discard chunks that are too distant
-            return raw.filter_by_threshold(self.relevance_threshold)
+            # Apply relevance threshold: discard chunks that are too distant.
+            # For lesson-filtered queries effective_threshold is 2.0 (pass all).
+            return raw.filter_by_threshold(effective_threshold)
         except Exception as e:
             return SearchResults.empty(f"Search error: {str(e)}")
     
