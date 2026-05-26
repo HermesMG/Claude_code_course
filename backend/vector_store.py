@@ -123,7 +123,7 @@ class VectorStore:
         #      chunk from the right lesson is relevant regardless of how the user
         #      phrased their question ("explain lesson 4" vs "MCP server creation").
         if lesson_number is not None:
-            search_limit = limit if limit is not None else max(self.max_results, 10)
+            search_limit = limit if limit is not None else max(self.max_results, 15)
             effective_threshold = 2.0  # L2 max for normalized vectors — keep everything
         else:
             search_limit = limit if limit is not None else self.max_results

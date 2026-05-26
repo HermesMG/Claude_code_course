@@ -113,6 +113,66 @@ class CourseSearchTool(Tool):
         
         return "\n\n".join(formatted)
 
+class CourseOutlineTool(Tool):
+    """Tool for retrieving the complete lesson structure of a course from the catalog"""
+
+    def __init__(self, vector_store: VectorStore):
+        self.store = vector_store
+
+    def get_tool_definition(self) -> Dict[str, Any]:
+        return {
+            "name": "get_course_outline",
+            "description": (
+                "Return the complete list of lessons (outline / structure) for a course. "
+                "Use this whenever the user asks for the outline, syllabus, curriculum, "
+                "list of lessons, or 'what topics does course X cover'."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "course_name": {
+                        "type": "string",
+                        "description": "Course name or partial name (e.g. 'MCP', 'Computer Use')"
+                    }
+                },
+                "required": ["course_name"]
+            }
+        }
+
+    def execute(self, course_name: str) -> str:
+        import json
+
+        # Resolve partial course name to exact title
+        course_title = self.store._resolve_course_name(course_name)
+        if not course_title:
+            return f"No course found matching '{course_name}'"
+
+        try:
+            results = self.store.course_catalog.get(ids=[course_title])
+            if not results or not results["metadatas"]:
+                return f"Course '{course_title}' found but has no metadata"
+
+            meta = results["metadatas"][0]
+            lessons = json.loads(meta.get("lessons_json", "[]"))
+            if not lessons:
+                return f"No lesson information stored for '{course_title}'"
+
+            lines = [
+                f"Course: {course_title}",
+                f"Instructor: {meta.get('instructor', 'Unknown')}",
+                f"Total lessons: {len(lessons)}",
+                "",
+                "Lessons:"
+            ]
+            for lesson in lessons:
+                lines.append(f"  Lesson {lesson['lesson_number']}: {lesson['lesson_title']}")
+
+            return "\n".join(lines)
+
+        except Exception as e:
+            return f"Error retrieving course outline: {e}"
+
+
 class ToolManager:
     """Manages available tools for the AI"""
     

@@ -88,6 +88,20 @@ class DocumentProcessor:
                 # No sentences fit, move to next
                 i += 1
         
+        # Post-process: merge any very short chunk (e.g. "See you then.") into
+        # the preceding chunk so it doesn't pollute semantic search as a
+        # standalone vector.  Threshold: chunks under 80 characters of pure
+        # content get appended to the previous chunk.
+        MIN_CHUNK_CHARS = 80
+        if len(chunks) > 1:
+            merged: List[str] = []
+            for chunk in chunks:
+                if merged and len(chunk) < MIN_CHUNK_CHARS:
+                    merged[-1] = merged[-1] + " " + chunk
+                else:
+                    merged.append(chunk)
+            chunks = merged
+
         return chunks
 
 
