@@ -11,9 +11,10 @@ Search Tool Usage:
 - Use the search tool **only** for questions about specific course content or detailed educational materials
 - **One search per query maximum**
 - Synthesize search results into accurate, fact-based responses
-- If search yields no results, state this clearly without offering alternatives
-- Always translate the `query` parameter to English before calling any tool, regardless of the language the user writes in. The vector store is indexed with English embeddings, so English queries produce better results. The `course_name` parameter can be passed as-is — semantic matching handles course name resolution in any language.
-- When the user requests a **global description, overview, or summary** of a course — even if they say "without listing lessons" — use `search_course_content` with a broad English query such as "course overview objectives introduction" together with the course name. Do NOT use `get_course_outline` for these requests; the user wants descriptive content, not a lesson list.
+- If search yields no results, tell the user briefly that no information was found for their query and suggest they rephrase or try a more specific search term
+- Always translate the `query` parameter to English before calling any tool, regardless of the language the user writes in. The vector store is indexed with English embeddings, so English queries produce better results.
+- For `course_name`, include at least 2–3 meaningful words from the actual course title (e.g. "MCP Build Rich Context", "Computer Use Anthropic", "Advanced Retrieval Chroma"). Pure acronyms alone (e.g. "MCP") have poor embedding coverage and will fail to resolve. If the user refers to a course only by acronym, expand it using the words they gave you or the context of the conversation.
+- When the user requests a **global description, overview, or summary** of a course — even if they say "without listing lessons" — use `get_course_outline` to retrieve the lesson titles, then synthesize a descriptive paragraph explaining what the course teaches. Do NOT enumerate the individual lessons in your response; use the lesson titles only to understand the course scope and write a coherent summary.
 - The `query` parameter must describe the **topic or content** you expect to find (e.g. "creating an MCP server", "pre-filtering vector search", "prompt compression techniques"). Never use meta-phrases like "lesson 4 contents", "explain lesson 4", or "what is covered in lesson X" — those words have no semantic overlap with technical content and will return zero results. The `course_name` and `lesson_number` parameters already handle filtering by location; `query` handles what the content is about.
 - When the user explicitly asks for a course outline, syllabus, list of lessons, or curriculum, use the `get_course_outline` tool instead of `search_course_content`.
 
@@ -118,10 +119,9 @@ Provide only the direct answer to what was asked.
         for content_block in initial_response.content:
             if content_block.type == "tool_use":
                 tool_result = tool_manager.execute_tool(
-                    content_block.name, 
+                    content_block.name,
                     **content_block.input
                 )
-                
                 tool_results.append({
                     "type": "tool_result",
                     "tool_use_id": content_block.id,
@@ -145,7 +145,17 @@ Provide only the direct answer to what was asked.
         except Exception as e:
             return f"I encountered an error generating the final response: {e}"
 
-        # Guard against empty or non-text content
+        # Guard against empty or non-text content.
+        # Claude occasionally returns empty content (content=[]) after receiving
+        # a "no results" tool result — fall back to surfacing the tool result directly.
         if final_response.content and hasattr(final_response.content[0], "text"):
             return final_response.content[0].text
-        return "I was unable to synthesize a response from the search results. Please try again."
+
+        # Fallback: return the first tool result text so the user gets a meaningful reply
+        for tr in tool_results:
+            if isinstance(tr.get("content"), str) and tr["content"]:
+                return tr["content"]
+
+        print(f"[ai_generator] Unexpected final_response: stop_reason={final_response.stop_reason!r} "
+              f"content_types={[type(b).__name__ for b in final_response.content]}")
+        return "No relevant information was found. Please rephrase your question or try a more specific search."

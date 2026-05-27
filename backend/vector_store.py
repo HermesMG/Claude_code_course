@@ -63,9 +63,11 @@ class SearchResults:
 class VectorStore:
     """Vector storage using ChromaDB for course content and metadata"""
     
-    def __init__(self, chroma_path: str, embedding_model: str, max_results: int = 5, relevance_threshold: float = 1.0):
+    def __init__(self, chroma_path: str, embedding_model: str, max_results: int = 5,
+                 relevance_threshold: float = 1.0, course_name_threshold: float = 0.8):
         self.max_results = max_results
         self.relevance_threshold = relevance_threshold
+        self.course_name_threshold = course_name_threshold
         # Initialize ChromaDB client
         self.client = chromadb.PersistentClient(
             path=chroma_path,
@@ -145,19 +147,30 @@ class VectorStore:
             return SearchResults.empty(f"Search error: {str(e)}")
     
     def _resolve_course_name(self, course_name: str) -> Optional[str]:
-        """Use vector search to find best matching course by name"""
+        """Use vector search to find best matching course by name.
+
+        Returns the matched course title only when the L2 distance is at or
+        below ``course_name_threshold``.  A query completely unrelated to any
+        indexed course (e.g. "Cocina Italiana") will have a high distance and
+        this method will return None, preventing silent hallucination.
+        """
         try:
             results = self.course_catalog.query(
                 query_texts=[course_name],
                 n_results=1
             )
-            
+
             if results['documents'][0] and results['metadatas'][0]:
-                # Return the title (which is now the ID)
-                return results['metadatas'][0][0]['title']
+                distance = results['distances'][0][0]
+                if distance <= self.course_name_threshold:
+                    return results['metadatas'][0][0]['title']
+                # Log the near-miss so operators can tune the threshold if needed
+                best = results['metadatas'][0][0]['title']
+                print(f"Course name '{course_name}' rejected: best match '{best}' "
+                      f"distance={distance:.3f} > threshold={self.course_name_threshold}")
         except Exception as e:
             print(f"Error resolving course name: {e}")
-        
+
         return None
     
     def _build_filter(self, course_title: Optional[str], lesson_number: Optional[int]) -> Optional[Dict]:

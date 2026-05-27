@@ -21,6 +21,13 @@ class Config:
     MAX_RESULTS: int = 5         # Maximum search results to return
     MAX_HISTORY: int = 2         # Number of conversation messages to remember
     RELEVANCE_THRESHOLD: float = 1.2  # Max L2 distance to accept a chunk as relevant (0–2.0 range for normalized vectors); raised from 1.0 to handle cross-language queries
+    COURSE_NAME_THRESHOLD: float = 1.1  # Max L2 distance to accept a course-name match.
+    # Calibrated against all-MiniLM-L6-v2 on the current course catalog:
+    #   real partial names (≥2 words): 0.43–0.90  → accepted
+    #   clearly unrelated strings:     1.32–1.55  → rejected
+    # Gap between groups is ~0.4 units, giving comfortable margin.
+    # Pure 2-3 letter acronyms ("MCP") score ~1.55 and are rejected;
+    # instruct Claude to include ≥2 descriptive words in course_name.
     
     # Database paths
     CHROMA_PATH: str = "./chroma_db"  # ChromaDB storage location
