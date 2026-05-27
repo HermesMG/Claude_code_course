@@ -112,8 +112,10 @@ class RAGSystem:
         Returns:
             Tuple of (response, sources list - empty for tool-based approach)
         """
-        # Create prompt for the AI with clear instructions
-        prompt = f"""Answer this question about course materials: {query}"""
+        # Pass the query directly — the system prompt already establishes context.
+        # Wrapping in English would create a mixed-language prompt when the user
+        # writes in another language, which confuses tool-selection heuristics.
+        prompt = query
         
         # Get conversation history if session exists
         history = None

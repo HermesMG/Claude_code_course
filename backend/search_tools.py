@@ -196,8 +196,14 @@ class ToolManager:
         """Execute a tool by name with given parameters"""
         if tool_name not in self.tools:
             return f"Tool '{tool_name}' not found"
-        
-        return self.tools[tool_name].execute(**kwargs)
+
+        try:
+            return self.tools[tool_name].execute(**kwargs)
+        except TypeError as e:
+            # Missing or unexpected keyword arguments from the LLM tool call
+            return f"Tool '{tool_name}' was called with invalid parameters: {e}"
+        except Exception as e:
+            return f"Tool '{tool_name}' encountered an unexpected error: {e}"
     
     def get_last_sources(self) -> list:
         """Get sources from the last search operation"""

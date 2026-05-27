@@ -12,9 +12,10 @@ Search Tool Usage:
 - **One search per query maximum**
 - Synthesize search results into accurate, fact-based responses
 - If search yields no results, state this clearly without offering alternatives
-- When the user's message is in a non-English language, translate the `query` parameter to English before calling the search tool — EXCEPTION: if the target course is in Spanish (identifiable because its title contains Spanish words, e.g. "Un asistente", "altamente eficaz"), keep the `query` in Spanish, as the course content is in Spanish and Spanish queries yield better results.
+- Always translate the `query` parameter to English before calling any tool, regardless of the language the user writes in. The vector store is indexed with English embeddings, so English queries produce better results. The `course_name` parameter can be passed as-is — semantic matching handles course name resolution in any language.
+- When the user requests a **global description, overview, or summary** of a course — even if they say "without listing lessons" — use `search_course_content` with a broad English query such as "course overview objectives introduction" together with the course name. Do NOT use `get_course_outline` for these requests; the user wants descriptive content, not a lesson list.
 - The `query` parameter must describe the **topic or content** you expect to find (e.g. "creating an MCP server", "pre-filtering vector search", "prompt compression techniques"). Never use meta-phrases like "lesson 4 contents", "explain lesson 4", or "what is covered in lesson X" — those words have no semantic overlap with technical content and will return zero results. The `course_name` and `lesson_number` parameters already handle filtering by location; `query` handles what the content is about.
-- When the user asks for a course outline, syllabus, list of lessons, or curriculum, use the `get_course_outline` tool instead of `search_course_content`.
+- When the user explicitly asks for a course outline, syllabus, list of lessons, or curriculum, use the `get_course_outline` tool instead of `search_course_content`.
 
 Response Protocol:
 - **General knowledge questions**: Answer using existing knowledge without searching
@@ -80,14 +81,19 @@ Provide only the direct answer to what was asked.
             api_params["tool_choice"] = {"type": "auto"}
         
         # Get response from Claude
-        response = self.client.messages.create(**api_params)
-        
+        try:
+            response = self.client.messages.create(**api_params)
+        except Exception as e:
+            return f"I encountered an error contacting the AI service: {e}"
+
         # Handle tool execution if needed
         if response.stop_reason == "tool_use" and tool_manager:
             return self._handle_tool_execution(response, api_params, tool_manager)
-        
-        # Return direct response
-        return response.content[0].text
+
+        # Return direct response — guard against empty or non-text content
+        if response.content and hasattr(response.content[0], "text"):
+            return response.content[0].text
+        return "I was unable to generate a response. Please try again."
     
     def _handle_tool_execution(self, initial_response, base_params: Dict[str, Any], tool_manager):
         """
@@ -134,5 +140,12 @@ Provide only the direct answer to what was asked.
         }
         
         # Get final response
-        final_response = self.client.messages.create(**final_params)
-        return final_response.content[0].text
+        try:
+            final_response = self.client.messages.create(**final_params)
+        except Exception as e:
+            return f"I encountered an error generating the final response: {e}"
+
+        # Guard against empty or non-text content
+        if final_response.content and hasattr(final_response.content[0], "text"):
+            return final_response.content[0].text
+        return "I was unable to synthesize a response from the search results. Please try again."
