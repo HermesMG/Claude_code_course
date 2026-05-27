@@ -38,12 +38,7 @@ class CourseSearchTool(Tool):
                     },
                     "course_name": {
                         "type": "string",
-                        "description": (
-                            "Course title or partial title. Include at least 2–3 meaningful words "
-                            "from the actual course name (e.g. 'MCP Build Rich Context', "
-                            "'Advanced Retrieval Chroma', 'Computer Use Anthropic'). "
-                            "Pure acronyms alone (e.g. 'MCP') do not resolve reliably."
-                        )
+                        "description": "Course title or any meaningful partial name (e.g. 'MCP', 'Advanced Retrieval', 'Computer Use'). Acronyms and partial titles all resolve correctly."
                     },
                     "lesson_number": {
                         "type": "integer",
@@ -137,11 +132,7 @@ class CourseOutlineTool(Tool):
                 "properties": {
                     "course_name": {
                         "type": "string",
-                        "description": (
-                            "Course name or meaningful partial title (e.g. 'MCP Build Rich Context', "
-                            "'Computer Use Anthropic'). Include at least 2–3 words; "
-                            "pure acronyms alone (e.g. 'MCP') do not resolve reliably."
-                        )
+                        "description": "Course name or partial title (e.g. 'MCP', 'Computer Use', 'Advanced Retrieval'). Acronyms and partial titles all resolve correctly."
                     }
                 },
                 "required": ["course_name"]

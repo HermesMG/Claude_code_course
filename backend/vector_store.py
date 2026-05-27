@@ -74,9 +74,14 @@ class VectorStore:
             settings=Settings(anonymized_telemetry=False)
         )
         
-        # Set up sentence transformer embedding function
+        # Set up sentence transformer embedding function.
+        # normalize_embeddings=True forces unit-length vectors so that L2 distances
+        # are always in the 0–2 range regardless of the model used.  This keeps
+        # RELEVANCE_THRESHOLD and COURSE_NAME_THRESHOLD interpretable and consistent
+        # when switching models (e.g. all-MiniLM-L6-v2 → multilingual variants).
         self.embedding_function = chromadb.utils.embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name=embedding_model
+            model_name=embedding_model,
+            normalize_embeddings=True
         )
         
         # Create collections for different types of data
